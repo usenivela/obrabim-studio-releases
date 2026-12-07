@@ -1021,6 +1021,49 @@
         showResultTab(0);
 
         // ============================================================
+        // 0. ANALYTICS LEVE SEM COOKIES (Cliques do funil)
+        // ============================================================
+        var currentReleaseTag = 'v2.6.1';
+        var funnelSource = 'direct';
+        try {
+          var usp = new URLSearchParams(window.location.search);
+          var utm = usp.get('utm_source') || usp.get('ref');
+          if (utm) {
+            funnelSource = utm.trim().toLowerCase().slice(0, 64);
+          } else if (document.referrer) {
+            var refHost = new URL(document.referrer).hostname.replace(/^www\./, '');
+            if (refHost && refHost !== window.location.hostname) {
+              funnelSource = refHost.toLowerCase().slice(0, 64);
+            }
+          }
+        } catch (_e) {}
+
+        function trackEvent(eventName, meta) {
+          try {
+            var payload = JSON.stringify({
+              event: eventName,
+              source: funnelSource,
+              device: window.innerWidth <= 768 ? 'mobile' : 'desktop',
+              meta: meta ? String(meta).slice(0, 80) : null,
+              version: currentReleaseTag,
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon(
+                '/api/event',
+                new Blob([payload], { type: 'application/json' })
+              );
+            } else {
+              fetch('/api/event', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: payload,
+                keepalive: true,
+              }).catch(function () {});
+            }
+          } catch (_err) {}
+        }
+
+        // ============================================================
         // 2. VITRINE DE PRINTS HD
         // ============================================================
         var tabs = document.querySelectorAll('.showcase-tab');
@@ -1034,9 +1077,11 @@
               t.classList.remove('active');
             });
             tab.classList.add('active');
+            var title = tab.getAttribute('data-title');
             if (showcaseImg) showcaseImg.src = tab.getAttribute('data-src');
-            if (showcaseTitle) showcaseTitle.textContent = tab.getAttribute('data-title');
+            if (showcaseTitle) showcaseTitle.textContent = title;
             if (showcaseCaption) showcaseCaption.textContent = tab.getAttribute('data-caption');
+            trackEvent('showcase_tab', title);
           });
         });
 
@@ -1077,11 +1122,15 @@
           waLink.href =
             'https://wa.me/?text=' +
             encodeURIComponent('Baixar Nivela no PC (Windows): ' + cleanUrl);
+          waLink.addEventListener('click', function () {
+            trackEvent('whatsapp_handoff');
+          });
         }
 
         var copyBtn = document.getElementById('btn-copy-link');
         if (copyBtn) {
           copyBtn.addEventListener('click', function () {
+            trackEvent('copy_link');
             var url = window.location.href;
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(url).then(function () {
@@ -1105,8 +1154,18 @@
         function closeDlModal() {
           if (dlModal) dlModal.classList.remove('open');
         }
-        if (btnSetupTrigger) btnSetupTrigger.addEventListener('click', openDlModal);
-        if (btnPortableTrigger) btnPortableTrigger.addEventListener('click', openDlModal);
+        if (btnSetupTrigger) {
+          btnSetupTrigger.addEventListener('click', function () {
+            trackEvent('download_setup');
+            openDlModal();
+          });
+        }
+        if (btnPortableTrigger) {
+          btnPortableTrigger.addEventListener('click', function () {
+            trackEvent('download_portable');
+            openDlModal();
+          });
+        }
         if (dlModalClose) dlModalClose.addEventListener('click', closeDlModal);
         if (dlModal) {
           dlModal.addEventListener('click', function (e) {
@@ -1162,15 +1221,28 @@
             ' kg aço';
           document.getElementById('sim-months').textContent = '~' + months + ' meses';
         }
+        var simTracked = false;
+        function trackSimOnce() {
+          if (simTracked) return;
+          simTracked = true;
+          trackEvent('simulator_used', (simUf ? simUf.value : 'MG') + ':' + currentStd);
+        }
         if (simArea && simUf) {
-          simArea.addEventListener('input', updateSim);
-          simUf.addEventListener('change', updateSim);
+          simArea.addEventListener('input', function () {
+            trackSimOnce();
+            updateSim();
+          });
+          simUf.addEventListener('change', function () {
+            trackSimOnce();
+            updateSim();
+          });
           simStdBtns.forEach(function (b) {
             b.addEventListener('click', function () {
               currentStd = b.getAttribute('data-std') || 'medio';
               simStdBtns.forEach(function (x) {
                 x.classList.toggle('active', x === b);
               });
+              trackSimOnce();
               updateSim();
             });
           });
@@ -1203,6 +1275,7 @@
             .then(function (rel) {
               if (!rel || !rel.tag_name) return;
               var tag = rel.tag_name;
+              currentReleaseTag = tag;
               var dateStr = fmtDatePt(rel.published_at || rel.created_at);
               var assets = Array.isArray(rel.assets) ? rel.assets : [];
 
@@ -1265,5 +1338,6 @@
         }
       })();
     </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </body>
 </html>

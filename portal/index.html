@@ -168,6 +168,74 @@
       border: 1px solid var(--border);
       cursor: pointer;
     }
+    .week-banner {
+      background: var(--green-soft);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .help-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.5px;
+      color: var(--text);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .help-details ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+    .help-details li { margin-bottom: 5px; }
+    .action-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .action-tab {
+      appearance: none;
+      min-height: 40px;
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--subtle);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .action-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field-ctrl {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: #059669;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .btn-wa:hover { filter: brightness(1.06); }
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -427,6 +495,45 @@
           portalRoot.appendChild(msgCard);
         }
 
+        if (data.currentWeekHighlight) {
+          const wk = el('div', 'week-banner section');
+          const wkTitle = el('div', 'section-title', 'O que acontece nesta semana na sua obra');
+          wkTitle.style.color = 'var(--green)';
+          wkTitle.style.marginBottom = '6px';
+          wk.appendChild(wkTitle);
+          if (Array.isArray(data.currentWeekHighlight.activeStages) && data.currentWeekHighlight.activeStages.length > 0) {
+            const p1 = el('div', '', 'Frentes ativas: ' + data.currentWeekHighlight.activeStages.join(' · '));
+            p1.style.fontSize = '13px';
+            p1.style.fontWeight = '600';
+            wk.appendChild(p1);
+          }
+          if (data.currentWeekHighlight.nextMilestoneText) {
+            const p2 = el('div', 'muted num', 'Próximo marco: ' + data.currentWeekHighlight.nextMilestoneText);
+            p2.style.marginTop = '4px';
+            wk.appendChild(p2);
+          }
+          portalRoot.appendChild(wk);
+        }
+
+        const guideCard = el('div', 'card section');
+        const det = document.createElement('details');
+        det.className = 'help-details';
+        const sum = document.createElement('summary');
+        sum.appendChild(el('span', '', 'Entenda seu portal em 20 segundos'));
+        sum.appendChild(el('span', 'muted', 'Abrir guia'));
+        det.appendChild(sum);
+        const guideList = document.createElement('ul');
+        [
+          'Avanço Físico Geral: quanto da obra já saiu do papel até hoje.',
+          'Diário Fotográfico (RDO): registro com fotos e clima dos dias trabalhados.',
+          'Selo de Qualidade (FVS): serviços já vistoriados e aprovados por norma técnica.'
+        ].forEach((txt) => {
+          guideList.appendChild(el('li', '', txt));
+        });
+        det.appendChild(guideList);
+        guideCard.appendChild(det);
+        portalRoot.appendChild(guideCard);
+
         if (Array.isArray(data.stages) && data.stages.length > 0) {
           const stCard = el('div', 'card section');
           stCard.appendChild(el('h2', 'section-title', 'Progresso por Etapa Construtivo'));
@@ -591,6 +698,145 @@
           cCard.appendChild(cg);
           portalRoot.appendChild(cCard);
         }
+
+        const actionCard = el('div', 'card section');
+        actionCard.appendChild(el('h2', 'section-title', 'Fale com a Engenharia — Agendar, Visitar ou Comentar'));
+        const actionSub = el('div', 'muted', 'Escolha uma opção rápida para enviar sua solicitação já organizada ao responsável técnico.');
+        actionSub.style.marginBottom = '12px';
+        actionCard.appendChild(actionSub);
+
+        let curAction = 'REUNIAO';
+        const tabBar = el('div', 'action-tabs');
+        const actionDefs = [
+          { id: 'REUNIAO', label: 'Agendar Reunião' },
+          { id: 'VISITA', label: 'Solicitar Visita à Obra' },
+          { id: 'DUVIDA', label: 'Dúvida sobre Etapa' },
+          { id: 'COMENTARIO', label: 'Enviar Comentário' },
+        ];
+
+        const gridFields = el('div', 'field-grid');
+        const dateWrap = el('div');
+        dateWrap.appendChild(el('label', 'field-label', 'Dia sugerido'));
+        const dateIn = document.createElement('input');
+        dateIn.type = 'date';
+        dateIn.className = 'field-ctrl num';
+        dateWrap.appendChild(dateIn);
+
+        const periodWrap = el('div');
+        periodWrap.appendChild(el('label', 'field-label', 'Período'));
+        const periodSel = document.createElement('select');
+        periodSel.className = 'field-ctrl';
+        ['Manhã', 'Tarde'].forEach((p) => {
+          const o = document.createElement('option');
+          o.value = p;
+          o.textContent = p;
+          periodSel.appendChild(o);
+        });
+        periodWrap.appendChild(periodSel);
+
+        const topicWrap = el('div');
+        topicWrap.appendChild(el('label', 'field-label', 'Etapa / Assunto'));
+        const topicSel = document.createElement('select');
+        topicSel.className = 'field-ctrl';
+        ['Geral da obra', 'Cronograma / Prazo', 'Financeiro / Medição'].forEach((t) => {
+          const o = document.createElement('option');
+          o.value = t;
+          o.textContent = t;
+          topicSel.appendChild(o);
+        });
+        if (Array.isArray(data.stages)) {
+          data.stages.forEach((st) => {
+            const o = document.createElement('option');
+            o.value = st.stage;
+            o.textContent = st.stage;
+            topicSel.appendChild(o);
+          });
+        }
+        topicWrap.appendChild(topicSel);
+
+        gridFields.appendChild(dateWrap);
+        gridFields.appendChild(periodWrap);
+        gridFields.appendChild(topicWrap);
+        actionCard.appendChild(gridFields);
+
+        const noteWrap = el('div');
+        noteWrap.style.marginBottom = '12px';
+        noteWrap.appendChild(el('label', 'field-label', 'Sua mensagem ou anotação (opcional)'));
+        const noteIn = document.createElement('textarea');
+        noteIn.rows = 2;
+        noteIn.className = 'field-ctrl';
+        noteIn.placeholder = 'Ex.: Quero alinhar acabamentos, agendar visita ou tirar dúvida de prazo.';
+        noteWrap.appendChild(noteIn);
+        actionCard.appendChild(noteWrap);
+
+        const btnRow = el('div', 'row');
+        btnRow.style.justifyContent = 'flex-start';
+        const waAnchor = document.createElement('a');
+        waAnchor.className = 'btn-wa';
+        waAnchor.target = '_blank';
+        waAnchor.rel = 'noopener noreferrer';
+        waAnchor.textContent = 'Enviar para Engenharia no WhatsApp';
+        const copyMsgBtn = el('button', 'btn', 'Copiar solicitação');
+        copyMsgBtn.type = 'button';
+        btnRow.appendChild(waAnchor);
+        btnRow.appendChild(copyMsgBtn);
+        actionCard.appendChild(btnRow);
+
+        function buildActionText() {
+          const dVal = dateIn.value ? dateIn.value.split('-').reverse().join('/') : 'a combinar';
+          const lines = ['Olá ' + data.engineerName + '! Aqui é ' + data.clientName + ' (obra: ' + data.projectName + ').'];
+          if (curAction === 'REUNIAO') {
+            lines.push('Gostaria de *agendar uma reunião* para ' + dVal + ' (período da ' + periodSel.value + ') — assunto: ' + topicSel.value + '.');
+          } else if (curAction === 'VISITA') {
+            lines.push('Gostaria de *solicitar uma visita à obra* em ' + dVal + ' (período da ' + periodSel.value + '). Pode confirmar o melhor horário e orientações de EPI?');
+          } else if (curAction === 'DUVIDA') {
+            lines.push('Tenho uma *dúvida sobre: ' + topicSel.value + '*.');
+          } else {
+            lines.push('Gostaria de deixar um *comentário / anotação* (' + topicSel.value + '):');
+          }
+          if (noteIn.value && noteIn.value.trim()) {
+            lines.push('Detalhes: ' + noteIn.value.trim());
+          }
+          return lines.join('\n');
+        }
+
+        function refreshActionLinks() {
+          const showDate = curAction === 'REUNIAO' || curAction === 'VISITA';
+          dateWrap.style.display = showDate ? 'block' : 'none';
+          periodWrap.style.display = showDate ? 'block' : 'none';
+          const waBase = data.engineerWhatsapp ? 'https://wa.me/' + data.engineerWhatsapp : 'https://wa.me/';
+          waAnchor.href = waBase + '?text=' + encodeURIComponent(buildActionText());
+        }
+
+        const tabButtons = [];
+        actionDefs.forEach((def) => {
+          const tb = el('button', 'action-tab' + (def.id === curAction ? ' active' : ''), def.label);
+          tb.type = 'button';
+          tb.addEventListener('click', () => {
+            curAction = def.id;
+            tabButtons.forEach((x) => x.classList.remove('active'));
+            tb.classList.add('active');
+            refreshActionLinks();
+          });
+          tabButtons.push(tb);
+          tabBar.appendChild(tb);
+        });
+        actionCard.insertBefore(tabBar, gridFields);
+
+        [dateIn, periodSel, topicSel, noteIn].forEach((ctrl) => {
+          ctrl.addEventListener('input', refreshActionLinks);
+          ctrl.addEventListener('change', refreshActionLinks);
+        });
+        copyMsgBtn.addEventListener('click', () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(buildActionText()).then(() => {
+              copyMsgBtn.textContent = '✓ Mensagem copiada!';
+              setTimeout(() => { copyMsgBtn.textContent = 'Copiar solicitação'; }, 2200);
+            });
+          }
+        });
+        refreshActionLinks();
+        portalRoot.appendChild(actionCard);
 
         const foot = el('div', 'muted section');
         foot.style.textAlign = 'center';

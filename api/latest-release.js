@@ -1,19 +1,19 @@
 const FALLBACK_RELEASE = {
-  tag_name: 'v2.6.0',
-  published_at: '2026-12-04T01:16:26Z',
-  html_url: 'https://github.com/usenivela/obrabim-studio-releases/releases/tag/v2.6.0',
+  tag_name: 'v2.6.1',
+  published_at: '2026-12-07T17:35:15Z',
+  html_url: 'https://github.com/usenivela/obrabim-studio-releases/releases/tag/v2.6.1',
   assets: [
     {
-      name: 'Nivela.Setup.2.6.0.exe',
-      size: 116952224,
+      name: 'Nivela.Setup.2.6.1.exe',
+      size: 116952533,
       browser_download_url:
-        'https://github.com/usenivela/obrabim-studio-releases/releases/download/v2.6.0/Nivela.Setup.2.6.0.exe'
+        'https://github.com/usenivela/obrabim-studio-releases/releases/download/v2.6.1/Nivela.Setup.2.6.1.exe'
     },
     {
-      name: 'Nivela.2.6.0.exe',
-      size: 101507087,
+      name: 'Nivela.2.6.1.exe',
+      size: 101511008,
       browser_download_url:
-        'https://github.com/usenivela/obrabim-studio-releases/releases/download/v2.6.0/Nivela.2.6.0.exe'
+        'https://github.com/usenivela/obrabim-studio-releases/releases/download/v2.6.1/Nivela.2.6.1.exe'
     }
   ]
 };

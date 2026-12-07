@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Privacidade e Termos (LGPD) — Nivela</title>
+    <meta
+      name="description"
+      content="Política de privacidade e transparência LGPD do Nivela: software desktop local-first para engenharia civil e arquitetura."
+    />
+    <link rel="canonical" href="https://usenivela.vercel.app/privacidade.html" />
+    <link rel="icon" type="image/svg+xml" href="./assets/nivela-logo.svg" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --surface: #ffffff;
+        --ink: #18181b;
+        --muted: #52525b;
+        --border: #e2e8f0;
+        --teal: #0f4c5c;
+        --orange: #b94613;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        line-height: 1.65;
+      }
+      .wrap {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 36px 20px 64px;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--teal);
+        text-decoration: none;
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 28px 30px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 26px;
+        line-height: 1.2;
+        color: var(--ink);
+      }
+      .meta {
+        margin: 0 0 24px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      h2 {
+        margin: 24px 0 8px;
+        font-size: 16px;
+        color: var(--teal);
+      }
+      p,
+      li {
+        font-size: 14.5px;
+        color: var(--muted);
+      }
+      ul {
+        padding-left: 20px;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+      strong {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <a class="back" href="./">← Voltar para a página do Nivela</a>
+      <article class="card">
+        <h1>Política de Privacidade e Transparência (LGPD)</h1>
+        <p class="meta">Última atualização: 07/12/2026 · Nivela (Gestão de Obras 4D/5D)</p>
+
+        <h2>1. Arquitetura 100% Local-First no aplicativo desktop</h2>
+        <p>
+          O <strong>Nivela Desktop</strong> armazena seus projetos, orçamentos SINAPI, modelos
+          <code>.IFC</code>, cronogramas Gantt, diários de obra e chaves de API
+          <strong>exclusivamente no seu computador</strong> (pasta local do usuário, com proteção
+          DPAPI do Windows para credenciais sensíveis). Nenhum arquivo de obra é enviado aos nossos
+          servidores sem ação explícita sua.
+        </p>
+
+        <h2>2. Site público (<code>usenivela.vercel.app</code>)</h2>
+        <ul>
+          <li>Não utilizamos cookies de rastreamento, pixels de terceiros ou gravação de sessão (<em>session replay</em>).</li>
+          <li>Não carregamos fontes ou scripts de publicidade externos.</li>
+          <li>O botão de download busca apenas os metadados públicos da versão oficial mais recente.</li>
+        </ul>
+
+        <h2>3. Telemetria opcional no aplicativo</h2>
+        <p>
+          Na primeira configuração ou nas preferências do Nivela Desktop, o uso de telemetria
+          técnica agregada e anônima (versão do app e eventos de diagnóstico sem dados de obras ou
+          valores financeiros) é <strong>opcional (opt-in)</strong> e pode ser desativado a qualquer
+          momento pelo usuário.
+        </p>
+
+        <h2>4. Recursos de Inteligência Artificial</h2>
+        <p>
+          Ao usar a <strong>Auditora IA (Eng. Giulia)</strong> com a sua própria chave da API do
+          Google Gemini, os resumos contextuais necessários da obra são enviados diretamente do seu
+          computador para a API do Google Gemini configurada por você, sem passar por servidor
+          intermediário nosso.
+        </p>
+
+        <h2>5. Contato e direitos do titular</h2>
+        <p>
+          Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), dúvidas ou
+          solicitações sobre privacidade podem ser enviadas pelos canais oficiais da marca
+          <strong>@usenivela</strong> ou pela aba de Issues do repositório de distribuição.
+        </p>
+      </article>
+    </main>
+  </body>
+</html>
